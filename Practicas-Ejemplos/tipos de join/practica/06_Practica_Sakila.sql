@@ -56,8 +56,40 @@ HAVING COUNT(rental_id) < 3;
 
 -- 24 Pagos de clientes de la tienda 2.
 
-Select c.customer_id as id_cliente, c.first_name as nombre, c.last_name as apellido, count(payment_id) as num_pagos, sum(amount) as cantidad_total
-from payment p
-right join customer c on  p.customer_id = c.customer_id and active = 1
-where store_id = 2  and amount >= 6.00
-group by c.customer_id;
+SELECT 
+    c.customer_id AS id_cliente,
+    c.first_name AS nombre,
+    c.last_name AS apellido,
+    COUNT(payment_id) AS num_pagos,
+    SUM(amount) AS cantidad_total
+FROM
+    payment p
+        RIGHT JOIN
+    customer c ON p.customer_id = c.customer_id
+        AND active = 1
+WHERE
+    store_id = 2 AND amount >= 6.00
+GROUP BY c.customer_id
+HAVING COUNT(payment_id) >= 5
+ORDER BY COUNT(payment_id) DESC , c.customer_id ASC;
+
+-- 25. Copias y alquileres en la tienda 1
+
+SELECT 
+    f.film_id,
+    title AS película,
+    COUNT(i.inventory_id) AS num_copias,
+    SUM(r.rental_id)
+FROM
+    film f
+        LEFT JOIN
+    inventory i ON f.film_id = i.film_id AND store_id = 1
+        LEFT JOIN
+    rental r ON i.inventory_id = r.inventory_id
+        AND YEAR(rental_date) = 2005
+        AND MONTH(rental_date) = 5
+WHERE
+    rating LIKE 'PG-13' AND f.length >= 90
+GROUP BY f.film_id;
+
+-- 25. Actores en películas de clasificación R
