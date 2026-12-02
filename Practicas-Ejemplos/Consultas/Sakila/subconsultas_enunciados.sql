@@ -41,7 +41,13 @@ group by film_id;
 
 -- Consulta 05. Películas que superan la duración media — segunda versión con WITH.
 
+with duracion_media as(select film_id, title as película, length as duracion, avg(length) as tiempo_medio from film)
+Select *
+from duracion_media
+group by film_id, película
+having tiempo_medio < duracion;
 
+-- no se que hacer mas despues de preguntarle a la ia tengo todavia mas dudas ya que las respuestas que me ha dado son con 2 subconsultas a la vez y otra con un CROSS JOIN.
 
 -- Consulta 06. Reparto de ALONE TRIP.
 
@@ -94,6 +100,39 @@ group by c.customer_id;
 -- select
 -- from -- NO USES FILM
 
+
+Select actor_id, concat(first_name, " ", last_name) as actor
+from actor
+where 150 > (select length from film)
+group by actor_id;
+
+with peliculas_de_mas_de_150 as (select film_id, length from film where 150 < length)
+Select actor_id, concat(first_name, " ", last_name) as actor
+from actor
+join film_actor using (actor_id)
+join peliculas_de_mas_de_150 using(film_id)
+group by actor_id;
+
+with peliculas_de_mas_de_150 as (select film_id, length from film where 150 < length)
+Select a.actor_id, concat(first_name, " ", last_name) as actor
+from actor a
+join film_actor fa on a.actor_id = fa.actor_id
+join peliculas_de_mas_de_150 pm on fa.film_id = pm.film_id
+group by actor_id;
+
+select *
+from actor 
+where actor_id in (
+    select fm.actor_id
+    from film_actor fm 
+    join film f on f.film_id = fm.film_id
+    where f.length > 150
+);
+
+select * from film;
+select * from film_actor;
+-- no funciona nada de lo que intento.
+
 -- Consulta 14. Películas sin alquileres con NOT EXISTS.
 
 
@@ -142,17 +181,20 @@ group by f.film_id, f.title;
 
 -- saca la pelicula mas larga de cada actor
 
-SELECT 
-    fc.actor_id AS actor,
-    f.film_id,
-    f.title AS película_mas_larga,
-    MAX(f.length)
-FROM
-    film f
-        LEFT JOIN
-    film_actor fc ON f.film_id = fc.film_id
-GROUP BY actor
-ORDER BY actor ASC;
+SELECT concat(first_name, " ", last_name) as actor, title as película, length
+from actor a
+join film_actor fa on a.actor_id = fa.actor_id
+join film f on fa.film_id = f.film_id
+where (select max(length) from film) = length;
+
+with tabla_intermedia as (SELECT concat(first_name, " ", last_name) as actor, title as película, length
+from actor a
+join film_actor fa on a.actor_id = fa.actor_id
+join film f on fa.film_id = f.film_id)
+select *
+from tabla_intermedia;
+
+
 
 SELECT 
 	actor_id,	
