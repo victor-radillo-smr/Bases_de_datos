@@ -130,7 +130,45 @@ group by c.customer_id;
 -- Consulta 25. Actores con alguna película de más de 120 minutos — segunda versión con WITH — Paso 4.
 
 
--- Consulta 26. Número de alquileres por película.
+-- Consulta 26. Número de alquileres por película
+
+Select f.film_id, f.title as Película, count(r.rental_id) 
+from film f
+left join inventory i on f.film_id = i.film_id
+left join rental r on i.inventory_id = r.inventory_id
+group by f.film_id, f.title;
+
+-- no esta bien
+
+-- saca la pelicula mas larga de cada actor
+
+SELECT 
+    fc.actor_id AS actor,
+    f.film_id,
+    f.title AS película_mas_larga,
+    MAX(f.length)
+FROM
+    film f
+        LEFT JOIN
+    film_actor fc ON f.film_id = fc.film_id
+GROUP BY actor
+ORDER BY actor ASC;
+
+SELECT 
+	actor_id,	
+	(SELECT 
+		MAX(f.length)
+	FROM
+		film f
+			LEFT JOIN
+		film_actor fc ON f.film_id = fc.film_id
+		WHERE actor_id = fuera.actor_id
+	) AS peli_mas_larga
+FROM actor AS fuera
+order by actor_id;
+
+-- Para cada actor_id hace la subconsulta 
+
 
 
 -- Consulta 27. Número de alquileres por película — segunda versión con WITH.

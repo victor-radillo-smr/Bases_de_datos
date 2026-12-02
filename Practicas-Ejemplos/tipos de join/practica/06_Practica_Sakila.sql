@@ -17,6 +17,9 @@ GROUP BY f.film_id
 HAVING COUNT(i.inventory_id) < 3
 ORDER BY num_copias ASC , película ASC;
 
+-- para filtrar el resultado antes de fusionar las tablas debes de filtrar en el ON.
+-- para despues de haber fusionado puedo fusionar en el WHERE.
+
 -- 22. Películas sin copias en la tienda 2.
 
 SELECT 
@@ -92,4 +95,5 @@ WHERE
     rating LIKE 'PG-13' AND f.length >= 90
 GROUP BY f.film_id;
 
--- 25. Actores en películas de clasificación R
+-- 26. Actores en películas de clasificación R
+
