@@ -90,10 +90,21 @@ FROM
         LEFT JOIN
     rental r ON i.inventory_id = r.inventory_id
         AND YEAR(rental_date) = 2005
-        AND MONTH(rental_date) = 5
+    
+    AND MONTH(rental_date) = 5
 WHERE
     rating LIKE 'PG-13' AND f.length >= 90
 GROUP BY f.film_id;
 
 -- 26. Actores en películas de clasificación R
 
+SELECT a.actor_id, first_name, last_name, count(rating) as num_peliculas
+from actor a
+left join film_actor fa on a.actor_id = fa.actor_id
+left join film f on fa.film_id = f.film_id
+where f.rating = 'R'
+group by actor_id, first_name, last_name;
+
+-- 27 Alquileres y pagos de películas R en la tienda 2
+
+-- no puedo hacerla
