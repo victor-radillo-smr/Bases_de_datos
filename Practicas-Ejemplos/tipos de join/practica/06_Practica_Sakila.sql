@@ -105,6 +105,7 @@ left join film f on fa.film_id = f.film_id
 where f.rating = 'R'
 group by actor_id, first_name, last_name;
 
+
 -- 27 Alquileres y pagos de películas R en la tienda 2
 
 -- no puedo hacerla

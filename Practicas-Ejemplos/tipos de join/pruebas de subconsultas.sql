@@ -134,8 +134,112 @@ o no. Incluye las tiendas sin clientes, sin pagos o sin inventario, con cero en 
 correspondiente. Debe haber una fila por tienda, ordenada por store_id.
 */
 
+-- camino store->inventory->rental->payment
+-- select ifnull(store_id (inventory)0), sum(amount) as total_pagado, count(i.inventory_id) as num_copias
+with tabla_pagado_clientes as(
+select sum(amount) as total_pagado
+from customer c
+join payment p on c.customer_id = p.customer_id
+group by c.store_id
+)
 
 
+select i.store_id, sum(amount) as total_pagado, count(distinct i.inventory_id) as num_copias
+from store s
+right join inventory i on s.store_id = i.inventory_id
+right join rental r on i.inventory_id = r.inventory_id
+right join payment p on r.rental_id = p.rental_id
+group by i.store_id
+order by s.store_id;
+
+/*
+Ejercicio 5
+Obtén las películas cuya duración sea estrictamente superior a la duración media del
+catálogo completo. Muestra film_id, title y length, una vez por película, incluyendo
+las que no tengan inventario ni alquileres. Para calcular la media ignora las duraciones
+nulas y exclúyelas también del resultado; si no hay ninguna duración conocida, no debe
+aparecer ninguna película. Ordena por length descendente y film_id ascendente.
+*/
+
+Select f.film_id, title as pelicula, length as duracion
+from film
+left join inventory i on f.film_id = i.film_id
+left join rental r on i.inventory_id = r.inventory_id
+where length > (select avg(length) from film)
+order by length desc, f.film_id asc;
+
+-- solucion buena
+Select film_id, title as pelicula, length as duracion
+from film 
+where length > (select avg(length) from film)
+group by film_id
+order by length desc, film_id asc;
+
+/*
+Ejercicio 6
+Obtén los clientes cuyo importe total pagado sea estrictamente superior al importe
+medio pagado por cliente registrado. Para esa referencia, reparte la suma de todos los
+pagos entre todos los clientes registrados, incluidos los que no tienen pagos. Incluye en
+las sumas los pagos sin alquiler asociado. Muestra customer_id, first_name, last_name y
+total_pagado; asigna total cero a los clientes sin pagos. Si no hay clientes, el resultado
+estará vacío. No redondees antes de comparar. Ordena por total_pagado descendente y
+customer_id ascendente.
+*/
+
+-- hay que dividir dos consultas para sacar la media de importe medio por cliente registrado
+select
+	(select sum(amount) from payment)
+    /
+    (select count(customer_id)from customer);
+    
+select c.customer_id, first_name, last_name, sum(amount) as total_pagado
+from customer c
+join payment p on c.customer_id = p.customer_id
+group by c.customer_id
+having total_pagado > ((select sum(amount) from payment) / (select count(customer_id)from customer))
+order by total_pagado desc, c.customer_id asc;
+
+/*
+Ejercicio 7
+Obtén las películas cuyo replacement_cost sea estrictamente superior al coste medio de
+reposición de las películas con su misma clasificación por edades (rating). La película
+examinada participa también en su grupo de referencia. Incluye películas sin copias ni alquileres. Excluye del resultado las películas con rating o replacement_cost nulo; ignora los
+costes nulos al calcular cada media. Muestra film_id, title, rating y replacement_cost,
+una vez por película. Ordena por rating, replacement_cost descendente y film_id.
+*/
+select rating,
+	(select sum(replacement_cost) 
+	from film)
+	/
+    (select count(replacement_cost)
+	from film) as media_por_rating
+    from film 
+    group by rating;
+
+-- with media_por_rating as(
+select rating,
+	(select sum(replacement_cost) 
+	from film)
+	/
+    (select count(replacement_cost)
+	from film) as media_por_rating
+    from film 
+    group by rating;
+-- )
+
+select rating, replacement_cost
+from film
+group by rating;
+
+select film_id, title, rating, replacement_cost
+from film
+join media_por_rating using(rating)
+where replacement_cost > media_por_rating.media_por_rating
+group by film_id
+order by rating asc;
+
+SELECT @@SESSION.sql_mode, @@GLOBAL.sql_mode;
+SET PERSIST sql_mode = sys.list_add(@@GLOBAL.sql_mode,  'ONLY_FULL_GROUP_BY');
 -- BLOQUE 2
 
 /*
