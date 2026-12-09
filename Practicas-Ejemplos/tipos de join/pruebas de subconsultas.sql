@@ -134,6 +134,37 @@ o no. Incluye las tiendas sin clientes, sin pagos o sin inventario, con cero en 
 correspondiente. Debe haber una fila por tienda, ordenada por store_id.
 */
 
+-- pruebas en casa sin mirar nada
+
+with subconsulta as(
+select store_id, sum(amount) as total_pagado_clientes
+from payment p
+right join customer c on p.customer_id = c.customer_id
+group by store_id 
+)
+
+select s.store_id, total_pagado_clientes, count(inventory_id) as num_copias
+from rental r join subconsulta s on r.rental_id = s.rental_id
+group by s.store_id;
+
+select c.store_id, sum(amount) as total_pagado_clientes, count(distinct i.inventory_id) as num_copias
+from inventory i
+left join rental r on i.inventory_id = r.inventory_id
+left join payment p on r.rental_id = p.rental_id
+left join customer c on p.customer_id = c.customer_id
+group by c.store_id;
+
+select store_id, (select sum(amount) from payment) as total_pagado_clientes, (select count(distinct inventory_id) from inventory) as num_copias
+from customer
+group by store_id;
+
+select store_id, (select sum(amount) from payment p join customer c on p.customer_id = c.customer_id where c.store_id = s.store_id), (select count(distinct inventory_id) from inventory) as num_copias
+from customer
+group by store_id;
+
+-- ha estado 1h y 36 minutos no puedo hacerlas 
+
+
 -- camino store->inventory->rental->payment
 -- select ifnull(store_id (inventory)0), sum(amount) as total_pagado, count(i.inventory_id) as num_copias
 with tabla_pagado_clientes as(
