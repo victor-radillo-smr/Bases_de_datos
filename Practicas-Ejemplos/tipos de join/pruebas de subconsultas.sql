@@ -271,16 +271,21 @@ order by rating asc;
 
 SELECT @@SESSION.sql_mode, @@GLOBAL.sql_mode;
 SET PERSIST sql_mode = sys.list_add(@@GLOBAL.sql_mode,  'ONLY_FULL_GROUP_BY');
+
+
+
+
+
+
+
 -- BLOQUE 2
 
-/*
-Ejercicio 1
+/*Ejercicio 1
 Obtén los actores que hayan participado en al menos una película alquilada 30 veces o
 más en total. Cuenta cada rental_id una vez, en cualquier tienda y tanto si está devuelto
 como si no. Muestra actor_id, first_name y last_name, una sola vez por actor aunque
 varias de sus películas cumplan la condición. Las películas sin alquileres no cumplen.
-Ordena por last_name, first_name y actor_id.
-*/
+Ordena por last_name, first_name y actor_id.*/
 
 select actor_id, first_name, last_name
 from actor
@@ -296,7 +301,7 @@ join inventory using(film_id)
 join numero_peliculas_alquiladas using(inventory_id)
 where conteo >= 30;
 
--- gemini
+
 -- 1. 
 select film_id, count(rental_id) as conteo
 from rental
@@ -310,3 +315,65 @@ from actor
 join film_actor using(actor_id)
 join film using (film_id)
 order by last_name, first_name, actor_id;
+
+-- solucion
+-- era mi solucion cambiando el with un poco haciendo el join con film_id en vez de con inventory_id y agrupando por actor.
+
+with numero_peliculas_alquiladas as 
+(
+	select film_id, count(rental_id) as conteo
+	from inventory 
+		join rental using (inventory_id) 
+	group by film_id
+)
+select actor_id, first_name, last_name
+from actor
+	join film_actor using(actor_id)
+	join film using(film_id)
+	join inventory using(film_id)
+	join numero_peliculas_alquiladas using(film_id)
+where conteo >= 30
+group by actor_id
+order by last_name, first_name, actor_id;
+
+select film_id, count(rental_id) as conteo from inventory join rental using (inventory_id) group by film_id; 
+
+
+/*Ejercicio 2
+[x]Obtén las copias físicas de películas en cuyo reparto participe al menos un actor cuya
+filmografía tenga una duración media estrictamente superior a 130 minutos.
+
+Para calcular la media de un actor, cuenta cada uno de sus títulos una vez, aunque no tenga
+copias ni alquileres, e ignora duraciones nulas; un actor sin duración conocida no cumple.
+Muestra inventory_id, film_id y store_id, una fila por copia, aunque varios actores del
+título cumplan la condición. Incluye las copias nunca alquiladas. Ordena por film_id,
+store_id e inventory_id.*/
+
+with filmografia_superior_130 as 
+(
+	select actor_id, avg(length)
+    from film_actor
+		join film using (film_id)
+	group by actor_id
+    having avg(length) > 130
+)
+
+select  inventory_id, f.film_id, store_id
+from filmografia_superior_130 fs
+	join film_actor fa on fs.actor_id = fa.actor_id
+	join film f on fa.film_id = f.film_id
+	join inventory i on f.film_id = i.film_id
+where fs.actor_id = fa.actor_id
+order by film_id, store_id, inventory_id;
+
+/*Ejercicio 3
+Para cada clasificación por edades (rating) presente en el catálogo, muestra rating,
+minimo_actores, maximo_actores y numero_peliculas. Los dos primeros valores son el
+menor y el mayor número de actores distintos en el reparto de una película de esa
+clasificación; el último es su número de títulos. Cada película cuenta una vez, tenga o
+no inventario o alquileres; las películas sin reparto tienen cero actores. Si hay películas
+con rating nulo, reúne esas películas en una fila propia. No muestres clasificaciones sin
+películas. Ordena primero la fila de valor nulo si existe y después las clasificaciones en el
+orden de Sakila: G, PG, PG-13, R y NC-17.*/
+
+
