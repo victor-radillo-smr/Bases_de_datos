@@ -10,28 +10,6 @@ clientes que alcancen 200. El cliente mostrado no necesita tener pagos ni alquil
 Excluye a quienes no tengan un país identificable. Ordena por country y customer_id.
 */
 
-
-
-select  country_id
-					from country 
-					join city using (country_id)
-					join address using (city_id)
-					join customer using (address_id)
-					join payment using (customer_id)
-					group by customer_id
-					having sum(amount) > 200;
-
-
-select customer_id, country_id, country, sum(amount) as suma
-from country 
-join city using (country_id)
-join address using (city_id)
-join customer using (address_id)
-join payment using (customer_id)
-group by customer_id;
-
--- Solucion
-
 select distinct c.customer_id, first_name, last_name, co.country
 from customer c
 join address a on c.address_id = a.address_id
@@ -58,6 +36,7 @@ una copia.
 vacío, el resultado estará vacío. 
 [x]Ordena por numero_alquileres ascendente.
 */
+
 with subconsulta as
 (
 select count(rental_id) as a, i.inventory_id  as b
@@ -82,19 +61,12 @@ no solo los de importe máximo, incluidos los que no tienen alquiler asociado.
 []Si no hay pagos, el resultado estará vacío.
 []Ordena por total_pagado descendente y customer_id ascendente.*/
 
-
-Select max(amount)
-from payment;
-
 select cus.customer_id, first_name, last_name, sum(amount) as total_pagado
 from customer cus
 join payment pay on cus.customer_id = pay.customer_id
-where amount >= (Select max(amount) from payment)
 group by cus.customer_id
+having max(pay.amount) = (select max(amount) from payment)
 order by total_pagado desc, cus.customer_id asc; 
-
--- Sé que el resultado está mal porque el WHERE filtra antes de hacer el GROUP BY, pero he intentado
--- hacerlo con HAVING y no sé cómo hacerlo, aunque sí me devuelve los clientes que tiene que devolver.
 
 /*Ejercicio 7
 []Obtén los alquileres cuya película tenga una duración estrictamente superior a la duración media de los títulos
@@ -108,6 +80,7 @@ nula; si no hay ninguna duración conocida de referencia, no se cumple la compar
 []Considera alquileres devueltos o pendientes.
 []Muestra rental_id, customer_id, film_id, title y length, una fila por alquiler.
 []Ordena por customer_id y rental_id.*/
+
 
 
 with subconsulta as
